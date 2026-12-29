@@ -47,7 +47,10 @@
     <span id="pack-count"></span>
     <button id="pack-zip" class="btn">Descargar pack (.zip)</button>
   </div>
-  <ul id="pack-list" class="pack-list"></ul>
+  <div class="pack-row">
+    <ul id="pack-list" class="pack-list"></ul>
+    <button id="pack-wipe" class="btn danger" disabled>Eliminar todos</button>
+  </div>
 </footer>
 
 <dialog id="export">
@@ -102,6 +105,12 @@
     <button id="split-one" class="btn">Usar como una sola imagen</button>
     <button id="split-go" class="btn primary">Crear stickers</button>
   </div>
+</dialog>
+
+<dialog id="wipe" class="wipe" aria-labelledby="wipe-title" aria-describedby="wipe-msg">
+  <h2 id="wipe-title"></h2>
+  <p id="wipe-msg"></p>
+  <div id="wipe-actions" class="wipe-actions"></div>
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden></div>

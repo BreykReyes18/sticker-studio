@@ -1204,7 +1204,7 @@ async function renderPack() {
   thumbs.forEach(URL.revokeObjectURL);
   thumbs = [];
   $('pack-count').textContent = `${items.length} de ${MAX_PACK} stickers`;
-  $('pack-zip').disabled = !items.length;
+  $('pack-zip').disabled = $('pack-wipe').disabled = !items.length;
   $('pack-list').replaceChildren(...(items.length ? items.map((it, i) => {
     const url = URL.createObjectURL(it.png);
     thumbs.push(url);
@@ -1271,6 +1271,46 @@ $('pack-zip').addEventListener('click', guard(async () => {
   const name = $('pack-name').value.trim().replace(/[\\/:*?"<>|]+/g, '-') || 'stickers';
   download(await makeZip(files), name + '.zip');
   toast('Pack descargado, con una carpeta para cada aplicación.');
+}));
+/** Pide dos confirmaciones. Los botones cambian de lado en la segunda para que un doble clic no la acepte. */
+function confirmWipe(n) {
+  const dlg = $('wipe'), what = n === 1 ? 'el sticker' : `los ${n} stickers`;
+  return new Promise((res) => {
+    let ok = false;
+    const step = (title, msg, buttons) => {
+      $('wipe-title').textContent = title;
+      $('wipe-msg').textContent = msg;
+      $('wipe-actions').replaceChildren(...buttons);
+    };
+    const cancel = () => el('button', { className: 'btn', onclick: () => dlg.close() }, 'Cancelar');
+    const second = () => {
+      const no = cancel();
+      step('¿Seguro que quieres vaciar el pack?', `Última confirmación: se borrará ${n === 1 ? 'el sticker' : `todo el pack (${n} stickers)`} de este navegador.`, [
+        el('button', { className: 'btn danger solid', onclick: () => { ok = true; dlg.close(); } }, 'Sí, eliminar todo'), no]);
+      no.focus();
+    };
+    const no = cancel();
+    step(`¿Eliminar ${what} del pack?`, 'Si quieres conservarlos, descarga antes el pack.', [
+      no, el('button', { className: 'btn danger', onclick: second }, 'Continuar')]);
+    dlg.onclose = () => res(ok);
+    dlg.showModal();
+    no.focus();
+  });
+}
+$('pack-wipe').addEventListener('click', guard(async () => {
+  const items = await renderPack();
+  if (!items.length || !(await confirmWipe(items.length))) return;
+  await store('readwrite', (s) => s.clear());
+  packId = null;
+  syncUi();
+  await renderPack();
+  toast('Pack vaciado.', {
+    label: 'Deshacer',
+    run: guard(async () => {
+      await store('readwrite', (s) => { let r; for (const it of items) r = s.put(it); return r; });
+      await renderPack();
+    }),
+  });
 }));
 $('pack-name').value = localStorage.getItem('pack-name') || 'Mis stickers';
 $('pack-name').addEventListener('change', (e) => localStorage.setItem('pack-name', e.target.value));

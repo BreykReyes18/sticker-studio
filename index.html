@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticker Studio</title>
+<link rel="icon" href="icons/icon32.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon48.png" alt="" width="30" height="30"><h1>Sticker Studio</h1></div>
+  <div class="top-mid">
+    <button id="nuevo" class="btn quiet">Nuevo</button>
+    <button id="undo" class="btn quiet" title="Ctrl+Z">Deshacer</button>
+    <button id="redo" class="btn quiet" title="Ctrl+Y">Rehacer</button>
+  </div>
+  <div class="top-end">
+    <button id="save-pack" class="btn">Guardar en el pack</button>
+    <button id="open-export" class="btn primary">Exportar</button>
+  </div>
+</header>
+
+<main class="work">
+  <nav class="tools" id="tools" aria-label="Herramientas"></nav>
+
+  <section class="mat" id="mat">
+    <div class="stage" id="stage">
+      <canvas id="view" aria-label="Lienzo del sticker, 512 por 512"></canvas>
+      <div class="empty" id="empty">
+        <p>Suelta una imagen aquí o pégala con Ctrl+V</p>
+        <button class="btn primary" id="empty-pick">Elegir imagen</button>
+      </div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section id="props"></section>
+    <section id="fx"></section>
+    <section><h2>Capas</h2><ul id="layers" class="layers"></ul></section>
+  </aside>
+</main>
+
+<footer class="pack">
+  <div class="pack-head">
+    <label>Pack <input id="pack-name" type="text" maxlength="60" value="Mis stickers"></label>
+    <span id="pack-count"></span>
+    <button id="pack-zip" class="btn">Descargar pack (.zip)</button>
+  </div>
+  <ul id="pack-list" class="pack-list"></ul>
+</footer>
+
+<dialog id="export">
+  <form method="dialog"><button class="close" aria-label="Cerrar">×</button></form>
+  <h2>Exportar sticker</h2>
+  <div class="previews">
+    <figure class="on-light"><img id="pv-light" alt="Vista previa sobre fondo claro"></figure>
+    <figure class="on-dark"><img id="pv-dark" alt="Vista previa sobre fondo oscuro"></figure>
+  </div>
+  <div class="targets">
+    <article>
+      <h3>WhatsApp</h3>
+      <p>WebP de 512×512, menos de 100 KB.</p>
+      <ol>
+        <li>Descarga el archivo.</li>
+        <li>En WhatsApp Web, abre un chat y pulsa el botón de adjuntar.</li>
+        <li>Elige «Nuevo sticker» y selecciona el archivo.</li>
+      </ol>
+      <button id="dl-wa" class="btn primary">Descargar para WhatsApp</button>
+    </article>
+    <article>
+      <h3>Telegram</h3>
+      <p>PNG o WebP de 512×512, menos de 512 KB.</p>
+      <ol>
+        <li>Descarga el archivo.</li>
+        <li>Abre el bot oficial <a href="https://t.me/Stickers" target="_blank" rel="noopener">@Stickers</a> y envía /newpack.</li>
+        <li>Envía el archivo como documento, sin comprimir.</li>
+      </ol>
+      <button id="dl-tg" class="btn primary">Descargar para Telegram</button>
+    </article>
+  </div>
+  <button id="copy" class="btn">Copiar como imagen</button>
+</dialog>
+
+<dialog id="split" aria-labelledby="split-title">
+  <button class="close" id="split-close" aria-label="Cerrar">×</button>
+  <h2 id="split-title">Separar en varios stickers</h2>
+  <canvas id="split-view" aria-hidden="true"></canvas>
+  <div class="split-controls">
+    <label class="field wide"><span>Método</span><select id="split-mode">
+      <option value="auto">Detectar diseños separados</option>
+      <option value="grid">Cortar en cuadrícula</option>
+    </select></label>
+    <label class="field" data-for="auto"><span>Unir partes</span><input id="split-gap" type="range" min="0" max="40" value="4"><output id="split-gap-out">4</output></label>
+    <label class="field" data-for="grid"><span>Columnas</span><input id="split-cols" type="range" min="1" max="6" value="3"><output id="split-cols-out">3</output></label>
+    <label class="field" data-for="grid"><span>Filas</span><input id="split-rows" type="range" min="1" max="6" value="2"><output id="split-rows-out">2</output></label>
+    <label class="field wide"><span>Quitar fondo</span><input id="split-bg" type="checkbox" checked></label>
+  </div>
+  <p id="split-msg" class="hint" role="status"></p>
+  <div id="split-thumbs" class="split-thumbs"></div>
+  <div class="split-actions">
+    <button id="split-one" class="btn">Usar como una sola imagen</button>
+    <button id="split-go" class="btn primary">Crear stickers</button>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<input id="file" type="file" accept="image/*" multiple hidden>
+<script src="app.js"></script>
+</body>
+</html>
